@@ -1,0 +1,114 @@
+// ============================================================================
+// Sphere
+//
+// Updated sphere
+// ============================================================================
+
+#include "Sphere.hpp"
+
+#include <GL/glew.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/constants.hpp>
+
+Sphere::Sphere()
+    : shaderComponent(vertexPath, fragmentPath),
+      VBO(0),
+      VAO(0),
+      EBO(0)
+{
+    GenerateVertices();
+    GenerateIndices();
+    SetMeshData();
+}
+
+Sphere::~Sphere()
+{
+    glDeleteBuffers(1, &EBO);
+    glDeleteBuffers(1, &VBO);
+    glDeleteVertexArrays(1, &VAO);
+}
+
+void Sphere::Render()
+{
+    shaderComponent.UseProgram();
+    glBindVertexArray(VAO);
+    glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
+}
+
+void Sphere::GenerateVertices()
+{
+    vertices.clear();
+
+    for (int i = 0; i <= rings; i++)
+    {
+        float phi = glm::pi<float>() * i / rings;
+        float ringRadius = glm::sin(phi);
+
+        float y = glm::cos(phi);
+
+        for (int j = 0; j <= segments; j++)
+        {
+            float theta = 2 * glm::pi<float>() * j / segments;
+
+            float x = ringRadius * glm::cos(theta);
+            float z = ringRadius * glm::sin(theta);
+
+            // Position
+            vertices.push_back(x);
+            vertices.push_back(y);
+            vertices.push_back(z);  
+
+            // Normal
+            vertices.push_back(x);
+            vertices.push_back(y);
+            vertices.push_back(z); 
+        }
+    }
+}
+
+void Sphere::GenerateIndices()
+{
+    indices.clear();
+    const int columns = segments + 1;
+
+    for (int i = 0; i < rings; i++)
+    {
+        for (int j = 0; j < segments; j++)
+        {
+            unsigned int first  = i * columns + j;
+            unsigned int second = first + columns;
+
+            indices.push_back(first);   
+            indices.push_back(second);      
+            indices.push_back(first + 1);
+            indices.push_back(first + 1); 
+            indices.push_back(second);    
+            indices.push_back(second + 1);
+        }
+    }
+}
+
+void Sphere::SetMeshData()
+{
+    glGenBuffers(1, &VBO);
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &EBO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBindVertexArray(VAO);
+
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
+
+    glEnableVertexAttribArray(0);
+    glEnableVertexAttribArray(1);
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glBindVertexArray(0);
+}

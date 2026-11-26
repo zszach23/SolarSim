@@ -40,10 +40,7 @@ add_executable(solar
     src/core/Application.cpp
     src/core/Window.cpp
     src/render/Shader.cpp
-    src/render/HelloTriangle.cpp
-    src/render/HelloCircle.cpp
-    src/render/HelloSphere.cpp
-    src/render/Triangle.cpp
+    src/render/Sphere.cpp
 )
 
 ###############################################################################
