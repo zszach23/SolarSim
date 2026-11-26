@@ -13,6 +13,8 @@ project(solar LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 ###############################################################################
 # External Dependencies
 ###############################################################################
@@ -26,6 +28,7 @@ find_package(glm REQUIRED)
 ###############################################################################
 add_library(solar_utils STATIC
     src/utils/Logger.cpp
+    src/utils/FileIO.cpp
 )
 target_include_directories(solar_utils PUBLIC src/utils)
 
@@ -36,10 +39,17 @@ add_executable(solar
     src/main.cpp
     src/core/Application.cpp
     src/core/Window.cpp
+    src/render/Shader.cpp
     src/render/HelloTriangle.cpp
     src/render/HelloCircle.cpp
     src/render/HelloSphere.cpp
+    src/render/Triangle.cpp
 )
+
+###############################################################################
+# Compile Definitions
+###############################################################################
+target_compile_definitions(solar PRIVATE ASSET_DIR="${CMAKE_SOURCE_DIR}/assets")
 
 ###############################################################################
 # Compiler Options
