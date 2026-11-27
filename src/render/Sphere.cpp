@@ -8,7 +8,10 @@
 
 #include <GL/glew.h>
 #include <glm/glm.hpp>
+#include <glm/common.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/constants.hpp>
+#include <GLFW/glfw3.h>
 
 Sphere::Sphere()
     : shaderComponent(vertexPath, fragmentPath),
@@ -31,6 +34,34 @@ Sphere::~Sphere()
 void Sphere::Render()
 {
     shaderComponent.UseProgram();
+
+    float angle = (float)glfwGetTime();
+
+    glm::mat4 model = glm::mat4(1.0f);
+
+    model = glm::rotate(
+        model,
+        angle,
+        glm::vec3(0.0f, 1.0f, 0.0f)
+    );
+
+    glm::mat4 view = glm::lookAt(
+        glm::vec3(0, 0, 3),
+        glm::vec3(0, 0, 0),
+        glm::vec3(0, 1, 0)
+    );
+
+    glm::mat4 projection = glm::perspective(
+        glm::radians(45.0f),
+        640.0f / 480.0f,
+        0.1f,
+        100.0f
+    );
+
+    shaderComponent.SetMat4("model", model);
+    shaderComponent.SetMat4("view", view);
+    shaderComponent.SetMat4("projection", projection);
+
     glBindVertexArray(VAO);
     glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
 }

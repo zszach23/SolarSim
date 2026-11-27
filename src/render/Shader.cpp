@@ -10,6 +10,7 @@
 #include "../utils/Logger.hpp"
 
 #include <GL/glew.h>
+#include <glm/gtc/type_ptr.hpp>
 #include <string>
 
 Shader::Shader(std::string vertexPath, std::string fragmentPath)
@@ -57,6 +58,12 @@ void Shader::SetFloat(const std::string& name, float value)
 {
     GLint uniformLocation = glGetUniformLocation(ProgramID, name.c_str());
     glUniform1f(uniformLocation, value);
+}
+
+void Shader::SetMat4(const std::string& name, glm::mat4 value)
+{
+    GLint uniformLocation = glGetUniformLocation(ProgramID, name.c_str());
+    glUniformMatrix4fv(uniformLocation, 1, GL_FALSE, glm::value_ptr(value));
 }
 
 GLuint Shader::CompileShader(GLuint type, const std::string& source)

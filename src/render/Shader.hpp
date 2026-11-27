@@ -7,6 +7,7 @@
 #pragma once
 
 #include <GL/glew.h>
+#include <glm/glm.hpp>
 #include <string>
 
 class Shader
@@ -24,6 +25,7 @@ public:
     void SetBool(const std::string& name, bool value);
     void SetInt(const std::string& name, int value);
     void SetFloat(const std::string& name, float value);
+    void SetMat4(const std::string& name, glm::mat4 value);
 
 private:
     GLuint ProgramID;
